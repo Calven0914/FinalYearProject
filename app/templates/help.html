@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Guide - Café Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-question-circle"></i> Help & User Guide</h2>
+            <p class="text-muted">Learn how to use the Café Analytics System</p>
+            <hr>
+        </div>
+    </div>
+
+    <!-- How to Use -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-book"></i> How to Use the System</h4>
+                </div>
+                <div class="card-body">
+                    <h5>1. Upload Video</h5>
+                    <ul>
+                        <li>Click "Upload Video" from the dashboard</li>
+                        <li>Select your café surveillance footage (MP4, AVI, or MOV format)</li>
+                        <li>Maximum file size: 500MB</li>
+                        <li>Click "Upload Video" button</li>
+                    </ul>
+
+                    <h5>2. Process Video</h5>
+                    <ul>
+                        <li>After upload, video appears in dashboard with "Pending" status</li>
+                        <li>Click "Process" button to start AI analysis</li>
+                        <li>Processing time varies based on video length (typically 2-5 minutes)</li>
+                        <li>Status changes to "Processing" then "Completed"</li>
+                    </ul>
+
+                    <h5>3. View Analytics</h5>
+                    <ul>
+                        <li>Click "View Results" on completed videos</li>
+                        <li>Review customer statistics, charts, and heatmaps</li>
+                        <li>Download PDF report for detailed insights</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Understanding Analytics -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-chart-line"></i> Understanding Your Analytics</h4>
+                </div>
+                <div class="card-body">
+                    <h5><i class="fas fa-users text-primary"></i> Total Customers</h5>
+                    <p>Number of unique customers detected and tracked throughout the video. Each person is assigned a unique ID.</p>
+
+                    <h5><i class="fas fa-clock text-success"></i> Average Dwell Time</h5>
+                    <p>Average time (in minutes) customers spend in the café. Calculated from first detection to last detection of each tracked person.</p>
+
+                    <h5><i class="fas fa-chart-bar text-warning"></i> Peak Hours</h5>
+                    <p>Time periods with highest customer activity. Helps identify busy periods for staff scheduling.</p>
+
+                    <h5><i class="fas fa-fire text-danger"></i> Customer Heatmap</h5>
+                    <p>Visual representation of customer movement patterns. Red areas indicate high traffic, blue areas indicate low traffic.</p>
+
+                    <h5><i class="fas fa-th text-info"></i> Zone Occupation</h5>
+                    <p>Café space divided into 9 zones (3×3 grid: A-I). Shows how long each zone was occupied, helping identify popular seating areas.</p>
+
+                    <h5><i class="fas fa-chart-line text-secondary"></i> Daily Activity Distribution</h5>
+                    <p>Bar chart showing customer count across different time intervals. Intervals adjust based on video length.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Requirements -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-cog"></i> System Requirements</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Video Requirements</h5>
+                    <ul>
+                        <li><strong>Format:</strong> MP4, AVI, MOV</li>
+                        <li><strong>Max Size:</strong> 500MB per video</li>
+                        <li><strong>Quality:</strong> Minimum 720p recommended for best detection</li>
+                        <li><strong>Content:</strong> Fixed-angle surveillance footage showing customer areas</li>
+                    </ul>
+
+                    <h5>Best Practices</h5>
+                    <ul>
+                        <li>Use well-lit footage for better detection accuracy</li>
+                        <li>Fixed camera angle (no panning or zooming)</li>
+                        <li>Clear view of customer areas without obstructions</li>
+                        <li>Typical café operating hours for meaningful insights</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-question"></i> Frequently Asked Questions</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Why is my video still processing?</h5>
+                    <p>Processing time depends on video length. A 30-minute video may take 5-10 minutes to process. Please be patient.</p>
+
+                    <h5>Why is customer count low?</h5>
+                    <p>Detection accuracy depends on video quality, lighting, and camera angle. Ensure good lighting and clear view of customer areas.</p>
+
+                    <h5>Can I delete processed videos?</h5>
+                    <p>Yes, click the "Delete" button on any video in your dashboard. This will remove the video and all associated analytics.</p>
+
+                    <h5>What if processing fails?</h5>
+                    <p>Ensure your video file is not corrupted and meets the format requirements. Try re-uploading or contact support.</p>
+
+                    <h5>How accurate is the detection?</h5>
+                    <p>The system uses YOLOv8 AI model with approximately 85-95% accuracy under good conditions. Results may vary based on video quality.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Video - Café Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-upload"></i> Upload Video</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Instructions:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Upload café surveillance video footage</li>
+                            <li>Accepted formats: MP4, AVI, MOV</li>
+                            <li>Maximum file size: 500MB</li>
+                            <li>Processing time depends on video length</li>
+                        </ul>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('main.upload') }}" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label for="video" class="form-label">Select Video File</label>
+                            <input type="file" class="form-control form-control-lg" id="video" name="video" 
+                                   accept=".mp4,.avi,.mov" required>
+                            <small class="form-text text-muted">
+                                Choose a video file from your café surveillance system
+                            </small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-cloud-upload-alt"></i> Upload Video
+                            </button>
+                            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Show file name after selection
+    document.getElementById('video').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            console.log('Selected file:', fileName);
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Results - Café Analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-left: 4px solid;
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="fas fa-chart-line"></i> Analytics Results</h2>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            <p class="text-muted">Video: {{ video.original_filename }}</p>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Customers</h6>
+                            <h2 class="mb-0">{{ analytics.total_customers or 0 }}</h2>
+                        </div>
+                        <i class="fas fa-users stat-icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Avg. Dwell Time</h6>
+                            <h2 class="mb-0">{{ "%.1f"|format(analytics.avg_dwell_time or 0) }} min</h2>
+                        </div>
+                        <i class="fas fa-clock stat-icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Peak Hours</h6>
+                            <h5 class="mb-0">{{ analytics.peak_hours or 'N/A' }}</h5>
+                        </div>
+                        <i class="fas fa-chart-bar stat-icon text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Charts Section -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Daily Activity Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-th"></i> Zone Occupation Time</h5>
+                </div>
+                <div class="card-body">
+                    <div id="zoneOccupationTable"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Heatmap Section (Full Width) -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-fire"></i> Customer Heatmap</h5>
+                </div>
+                <div class="card-body text-center">
+                    <canvas id="heatmapCanvas" width="800" height="500" style="max-width: 100%; border: 1px solid #ddd;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Report Button -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <button class="btn btn-success btn-lg" onclick="window.location.href='{{ url_for('analytics.download_report', video_id=video.id) }}'">
+                        <i class="fas fa-download"></i> Download Full Report (PDF)
+                    </button>
+                    <button class="btn btn-info btn-lg" onclick="window.location.href='{{ url_for('analytics.export_csv', video_id=video.id) }}'">
+                        <i class="fas fa-file-csv"></i> Export as CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Parse daily distribution data
+    let dailyData = {};
+    {% if analytics and analytics.daily_distribution %}
+    try {
+        dailyData = JSON.parse('{{ analytics.daily_distribution|safe }}');
+        console.log('Parsed daily data:', dailyData);
+    } catch(e) {
+        console.error('Error parsing data:', e);
+        // Fallback to empty object
+        dailyData = {};
+    }
+    {% endif %}
+    
+    // Create daily activity chart
+    const ctx = document.getElementById('dailyChart').getContext('2d');
+    
+    // Use real data if available, otherwise show "No data" message
+    let chartLabels = Object.keys(dailyData);
+    let chartData = Object.values(dailyData);
+    
+    if (chartLabels.length === 0) {
+        chartLabels = ['No Data'];
+        chartData = [0];
+    }
+    
+    const dailyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Customer Count',
+                data: chartData,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Customers'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Time of Day'
+                    }
+                }
+            }
+        }
+    });
+
+    // Render Heatmap
+const heatmapCanvas = document.getElementById('heatmapCanvas');
+const heatmapCtx = heatmapCanvas.getContext('2d');
+
+{% if analytics and analytics.heatmap_data %}
+try {
+    const heatmapData = JSON.parse('{{ analytics.heatmap_data|safe }}');
+    console.log('Heatmap points:', heatmapData.length);
+    
+    if (heatmapData.length > 0) {
+        // Clear canvas with white background
+        heatmapCtx.fillStyle = '#ffffff';
+        heatmapCtx.fillRect(0, 0, heatmapCanvas.width, heatmapCanvas.height);
+        
+        // Find min/max coordinates for scaling
+        let minX = Infinity, maxX = -Infinity;
+        let minY = Infinity, maxY = -Infinity;
+        
+        heatmapData.forEach(point => {
+            minX = Math.min(minX, point[0]);
+            maxX = Math.max(maxX, point[0]);
+            minY = Math.min(minY, point[1]);
+            maxY = Math.max(maxY, point[1]);
+        });
+        
+        // Calculate density grid
+        const gridSize = 20;
+        const grid = {};
+        let maxDensity = 0;
+        
+        heatmapData.forEach(point => {
+            // Scale to canvas size
+            const x = ((point[0] - minX) / (maxX - minX)) * heatmapCanvas.width;
+            const y = ((point[1] - minY) / (maxY - minY)) * heatmapCanvas.height;
+            
+            const gridX = Math.floor(x / gridSize);
+            const gridY = Math.floor(y / gridSize);
+            const key = `${gridX},${gridY}`;
+            
+            grid[key] = (grid[key] || 0) + 1;
+            maxDensity = Math.max(maxDensity, grid[key]);
+        });
+        
+        // Draw heatmap
+        Object.keys(grid).forEach(key => {
+            const [gridX, gridY] = key.split(',').map(Number);
+            const density = grid[key];
+            const intensity = density / maxDensity;
+            
+            // Color from blue (low) to red (high)
+            const r = Math.floor(intensity * 255);
+            const g = Math.floor((1 - intensity) * 100);
+            const b = Math.floor((1 - intensity) * 255);
+            
+            heatmapCtx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.6)`;
+            heatmapCtx.fillRect(gridX * gridSize, gridY * gridSize, gridSize, gridSize);
+        });
+        
+        // Add legend
+        heatmapCtx.font = '12px Arial';
+        heatmapCtx.fillStyle = '#000';
+        heatmapCtx.fillText('Blue = Low Traffic', 10, 20);
+        heatmapCtx.fillText('Red = High Traffic', 10, 40);
+        
+    } else {
+        heatmapCtx.font = '16px Arial';
+        heatmapCtx.fillStyle = '#999';
+        heatmapCtx.fillText('No heatmap data available', heatmapCanvas.width/2 - 100, heatmapCanvas.height/2);
+    }
+    } catch(e) {
+        console.error('Error rendering heatmap:', e);
+        heatmapCtx.font = '16px Arial';
+        heatmapCtx.fillStyle = '#999';
+        heatmapCtx.fillText('Error rendering heatmap', heatmapCanvas.width/2 - 100, heatmapCanvas.height/2);
+    }
+    {% else %}
+    heatmapCtx.font = '16px Arial';
+    heatmapCtx.fillStyle = '#999';
+    heatmapCtx.fillText('No heatmap data available', heatmapCanvas.width/2 - 100, heatmapCanvas.height/2);
+    {% endif %}
+
+    function downloadReport() {
+        alert('Report download functionality will be implemented in the analytics processing phase.');
+    }
+
+    // Render Zone Occupation Table
+    {% if analytics and analytics.zone_occupation %}
+    try {
+        const zoneData = JSON.parse('{{ analytics.zone_occupation|safe }}');
+        console.log('Zone occupation data:', zoneData);
+        
+        // Create 3x3 grid visualization
+        let tableHTML = '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 400px; margin: 0 auto;">';
+        
+        const zones = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+        const maxTime = Math.max(...Object.values(zoneData));
+        
+        zones.forEach(zone => {
+            const time = zoneData[zone] || 0;
+            const intensity = maxTime > 0 ? (time / maxTime) : 0;
+            const bgColor = `rgba(54, 162, 235, ${0.2 + intensity * 0.6})`;
+            
+            tableHTML += `
+                <div style="
+                    background-color: ${bgColor};
+                    padding: 20px;
+                    text-align: center;
+                    border: 2px solid #4472C4;
+                    border-radius: 8px;
+                ">
+                    <div style="font-size: 24px; font-weight: bold;">Zone ${zone}</div>
+                    <div style="font-size: 18px; margin-top: 10px;">${time.toFixed(1)} min</div>
+                </div>
+            `;
+        });
+        
+        tableHTML += '</div>';
+        tableHTML += '<p style="text-align: center; margin-top: 15px; color: #666;"><small>Grid Layout: A-B-C (Top), D-E-F (Middle), G-H-I (Bottom)</small></p>';
+        
+        document.getElementById('zoneOccupationTable').innerHTML = tableHTML;
+    } catch(e) {
+        console.error('Error rendering zone occupation:', e);
+        document.getElementById('zoneOccupationTable').innerHTML = '<p class="text-muted">No zone occupation data available</p>';
+    }
+    {% else %}
+    document.getElementById('zoneOccupationTable').innerHTML = '<p class="text-muted">No zone occupation data available</p>';
+    {% endif %}
+
+</script>
+{% endblock %}

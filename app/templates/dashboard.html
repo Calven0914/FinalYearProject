@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Café Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                <div>
+                <button onclick="location.reload()" class="btn btn-secondary me-2">
+                    <i class="fas fa-sync-alt"></i> Refresh Status
+                </button>
+                <a href="{{ url_for('main.upload') }}" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload New Video
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            {% if videos %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Uploaded Videos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Video Name</th>
+                                    <th>Upload Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                        <tbody>
+                                {% for video in videos %}
+                                <tr>
+                                    <td>
+                                        {% if thumbnails.get(video.id) %}
+                                            <img src="{{ thumbnails[video.id] }}" alt="Thumbnail" style="width: 80px; height: 60px; object-fit: cover; margin-right: 10px; border-radius: 4px;">
+                                        {% else %}
+                                            <i class="fas fa-video" style="font-size: 40px; margin-right: 10px; color: #ccc;"></i>
+                                        {% endif %}
+                                        <strong>{{ video.original_filename }}</strong>
+                                    </td>
+                                    <td>{{ video.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if video.status == 'pending' %}
+                                            <span class="badge bg-secondary"><i class="fas fa-clock"></i> Pending</span>
+                                        {% elif video.status == 'processing' %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-spinner fa-spin"></i> Processing...
+                                            </span>
+                                        {% elif video.status == 'completed' %}
+                                            <span class="badge bg-success"><i class="fas fa-check-circle"></i> Completed</span>
+                                        {% elif video.status == 'failed' %}
+                                            <span class="badge bg-danger"><i class="fas fa-exclamation-triangle"></i> Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if video.status == 'pending' %}
+                                            <a href="{{ url_for('analytics.process_video', video_id=video.id) }}" 
+                                            class="btn btn-sm btn-primary"
+                                            onclick="showProcessing(event, '{{ video.original_filename }}')">
+                                                <i class="fas fa-play"></i> Process
+                                            </a>
+                                        {% elif video.status == 'completed' %}
+                                            <a href="{{ url_for('analytics.view_results', video_id=video.id) }}" 
+                                            class="btn btn-sm btn-success">
+                                                <i class="fas fa-chart-bar"></i> View Results
+                                            </a>
+                                        {% endif %}
+                                        
+                                        <form method="POST" action="{{ url_for('analytics.delete_video', video_id=video.id) }}" 
+                                            style="display: inline;" 
+                                            onsubmit="return confirm('Are you sure you want to delete this video?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> No videos uploaded yet. 
+                <a href="{{ url_for('main.upload') }}">Upload your first video</a> to get started!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .processing-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .processing-content {
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        max-width: 500px;
+    }
+    
+    [data-theme="dark"] .processing-content {
+        background: #2d2d2d;
+        color: #e9ecef;
+    }
+
+    /* 
+    /* Dark Mode for Boostrap table */
+    [data-theme="dark"] .table {
+        background-color: #1e1e1e !important;
+        color: #e9ecef !important;
+    }
+
+    [data-theme="dark"] .table td,
+    [data-theme="dark"] .table th {
+        background-color: #1e1e1e !important;
+        color: #e9ecef !important;
+        border-color: #444 !important;
+    }
+
+    [data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #252525 !important;
+    }
+
+    [data-theme="dark"] .table-striped tbody tr:nth-of-type(even) {
+        background-color: #1e1e1e !important;
+    }
+
+    [data-theme="dark"] .table thead th {
+        background-color: #111 !important;
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] .table-bordered {
+        border-color: #444 !important;
+    }
+
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .card-body {
+        background-color: #1c1c1c !important;
+        color: #e9ecef !important;
+    }
+
+
+
+
+
+    
+    
+    .spinner {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #4472C4;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .btn-close-processing {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background 0.3s;
+    }
+
+    .btn-close-processing:hover {
+        background: #c82333;
+    }
+
+    .processing-content {
+        position: relative;
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        max-width: 500px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showProcessing(event, videoName) {
+        event.preventDefault();
+        const processUrl = event.target.closest('a').href;
+        
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'processing-overlay';
+        overlay.id = 'processingOverlay';
+        overlay.style.display = 'flex';
+        overlay.innerHTML = `
+            <div class="processing-content">
+                <button onclick="closeProcessingOverlay()" class="btn-close-processing" title="Close (Processing Continues)">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="spinner"></div>
+                <h3><i class="fas fa-video"></i> Video Processing Started</h3>
+                <p><strong>${videoName}</strong></p>
+                <p>Analysis is running in the background...</p>
+                <p class="text-muted">You can close this window and continue using the system.</p>
+                <p class="text-muted mt-3"><small>System will refresh in 5 Second...</small></p>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+        
+        // Navigate to process URL
+        window.location.href = processUrl;
+
+        // Auto-refresh the page after 5 seconds
+        setTimeout(() => {
+            window.location.reload();
+        }, 5000);
+    }
+
+     function closeProcessingOverlay() {
+        const overlay = document.getElementById('processingOverlay');
+        if (overlay) {
+            overlay.remove();
+        }
+    }
+    
+ // Check if any videos are processing
+    const processingVideos = document.querySelectorAll('.badge.bg-warning');
+    
+    if (processingVideos.length > 0) {
+        // Auto-refresh every 10 seconds if videos are processing
+        setTimeout(() => {
+            location.reload();
+        }, 10000);
+        
+        // Show refresh notice
+        const notice = document.createElement('div');
+        notice.className = 'alert alert-info mt-3';
+        notice.innerHTML = `
+            <i class="fas fa-sync-alt fa-spin"></i> 
+            <strong>Processing in progress...</strong> 
+            Page will auto-refresh in 10 seconds to update status.
+            <button class="btn btn-sm btn-primary ms-3" onclick="location.reload()">
+                <i class="fas fa-redo"></i> Refresh Now
+            </button>
+        `;
+        
+        const container = document.querySelector('.container');
+        if (container && processingVideos.length > 0) {
+            container.insertBefore(notice, container.firstChild);
+        }
+    }
+
+</script>
+{% endblock %}
