@@ -1,11 +1,11 @@
-#  ☕AI-Powered Café Analytics and Reporting System (FYP2)
+# ☕AI-Powered Café Analytics and Reporting System (FYP2)
 
 This project is a **web-based AI analytics system** developed as my **Final Year Project (FYP2)**.  
 It allows café managers to upload recorded CCTV footage and generate **customer flow insights**, such as:
 - Number of customers
 - Peak hours
 - Time spent inside the café
-
+## test
 The system uses **Python, OpenCV, and YOLO** for video analysis and generates **CSV and visual reports** to support better decision-making.
 
 > ⚠️ Note: Video files are **not included** in this repository to keep the project size within GitHub limits.
@@ -127,5 +127,6 @@ Final Year Student – Software Engineering
 
 ## 📜 License
 This project is for educational use only.
+
 
 
