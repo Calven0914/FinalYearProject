@@ -91,7 +91,7 @@ IMPORTANT: Make sure to change the database password according to your local MyS
 
 ### 5. Run the Application
 
-python app.py
+python run.py
 
 Then open your browser and go to:
 http://localhost:5000
